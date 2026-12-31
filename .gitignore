@@ -1,0 +1,52 @@
+# Local secrets and private configuration (never commit real values)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+secret/
+private/
+credentials/
+**/secrets/
+**/credentials/
+
+# Runtime data, databases, backups and logs must not enter Git
+chat.db
+chat.db-*
+chat.db.*
+**/chat.db
+**/chat.db-*
+**/chat.db.*
+backups/
+**/backups/
+uploads/
+**/uploads/
+*.log
+**/*.log
+*.err
+*.out
+*.pid
+
+# Python/Node environments and caches
+venv/
+**/venv/
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+*.pyc
+*.pyo
+
+# Packaged application files
+send_to_friends/
+ChatAppClient.zip

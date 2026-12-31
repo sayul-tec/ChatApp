@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="mzPJHtmRXU3PrSBSH-OWE9LCU3dh7dfqTuCe8C4SdPs" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChatApp</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ChatApp">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=45" integrity="sha384-kCUbQO+FoVpPJcp28z5ZY0KZUr4hHuluiTV4y/ZbeFpUB2u+B/vnshx8qluk4lqM">
+<script src="theme-init.js" integrity="sha384-ykkoCFZ4/k3Vs/R0Sce/OKd7+W1j2bkbRN84KP69WO363YdAsH8D9URVL2zJDGm+"></script>
+</head>
+<body>
+
+<!-- ======== Login ======== -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="logo-dot"></div>
+    <h1>ChatApp</h1>
+    <p class="muted small" id="loginSubtitle" style="margin:0">Sign in to continue</p>
+
+    <div id="loginFx" class="login-fx hidden" aria-live="polite">
+      <div class="fx-scene">
+        <div class="fx-lock" aria-hidden="true">
+          <div class="fx-lock-shackle"></div>
+          <div class="fx-lock-body"><span class="fx-keyhole"></span></div>
+          <div class="fx-key">🔑</div>
+        </div>
+        <div class="fx-title">Unlocking ChatApp</div>
+        <div class="fx-sub" id="loginFxSub">Welcome back</div>
+      </div>
+    </div>
+
+    <div id="loginStep" style="display:flex;flex-direction:column;gap:12px">
+      <input id="loginUsername" placeholder="Username" autocomplete="username">
+      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+      <div style="text-align:right;margin-top:-4px">
+        <button id="showForgotPassword" class="link" style="padding:0">Forgot password?</button>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="loginRemember">
+        <span>Remember me <span class="muted">(skip the 2FA step on this browser)</span></span>
+      </label>
+      <button id="loginBtn" class="primary">Sign in</button>
+      <div style="text-align:center;display:flex;flex-direction:column;gap:8px">
+        <button id="showRegister" class="link">New here? Create an account</button>
+        <button id="showCodeLogin" class="link">Have a one-time login code?</button>
+      </div>
+    </div>
+
+    <div id="tfaStep" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <p class="muted small" id="tfaHint" style="margin:0">Enter the 6-digit code</p>
+      <div id="tfaDevCode" class="dev-code hidden"></div>
+      <input id="tfaCode" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+      <button id="tfaBtn" class="primary">Verify</button>
+      <div class="row-between">
+        <button id="tfaResend" class="link">Resend code</button>
+        <button id="tfaBack" class="link">Back</button>
+      </div>
+    </div>
+
+    <div id="registerStep" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <input id="regUsername" placeholder="Username (2-32 characters)" autocomplete="username">
+      <input id="regEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="regPassword" type="password" placeholder="Password (6+ characters)" autocomplete="new-password">
+      <input id="regConfirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+      <button id="registerBtn" class="primary">Create account</button>
+      <div style="text-align:center">
+        <button id="registerBack" class="link">Already have an account? Sign in</button>
+      </div>
+    </div>
+
+    <div id="codeStep" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <p class="muted small" style="margin:0">Enter the one-time code a super admin gave you. It signs you in to the matching account and works once.</p>
+      <input id="loginCode" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px;text-align:center">
+      <button id="loginCodeBtn" class="primary">Use one-time code</button>
+      <div style="text-align:center">
+        <button id="codeBack" class="link">Back to password sign in</button>
+      </div>
+    </div>
+
+    <div id="forgotStep" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <p class="muted small" style="margin:0">Enter the email on your account and we'll send you a single-use password reset code.</p>
+      <input id="forgotEmail" type="email" placeholder="Email address" autocomplete="email">
+      <button id="forgotBtn" class="primary">Email me a reset code</button>
+      <div style="text-align:center">
+        <button id="forgotBack" class="link">Back to sign in</button>
+      </div>
+    </div>
+
+    <div id="resetStep" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <p class="muted small" style="margin:0" id="resetHint">Enter the 6-digit code from the email and choose a new password.</p>
+      <div id="resetDevCode" class="dev-code hidden"></div>
+      <input id="resetCode" placeholder="6-digit reset code" maxlength="7" inputmode="numeric" autocomplete="one-time-code" style="letter-spacing:2px;text-align:center">
+      <input id="resetNewPassword" type="password" placeholder="New password (6+ characters)" autocomplete="new-password">
+      <input id="resetConfirm" type="password" placeholder="Confirm new password" autocomplete="new-password">
+      <button id="resetBtn" class="primary">Reset password</button>
+      <div class="row-between">
+        <button id="resetResend" class="link">Resend code</button>
+        <button id="resetBack" class="link">Back to sign in</button>
+      </div>
+    </div>
+
+    <div id="loginError" class="error hidden"></div>
+    <div id="loginNotice" class="ok hidden"></div>
+  </div>
+</div>
+
+<!-- ======== App ======== -->
+<div id="appView" class="app hidden">
+  <header class="app-topbar">
+    <button id="topbarSidebarBtn" class="icon-btn topbar-sidebar-btn" title="Show sidebar">☰</button>
+    <div class="app-brand"><span class="app-brand-dot"></span><span>ChatApp</span></div>
+    <div class="grow"></div>
+    <button id="shopTopBtn" class="icon-btn shop-top-btn" title="ChatApp Shop" aria-label="ChatApp Shop">🛍</button>
+    <button id="communityBtn" class="icon-btn" title="Community hub">🏅</button>
+    <button id="topbarSearchBtn" class="icon-btn" title="Search messages">🔍</button>
+    <button id="topbarMoreBtn" class="icon-btn" title="More actions">⋮</button>
+  </header>
+  <div class="app-body">
+  <nav class="rail">
+    <button id="dmHomeBtn" class="rail-btn" title="Direct messages">💬</button>
+    <div class="rail-sep"></div>
+    <div id="railServers"></div>
+    <button id="addServerBtn" class="rail-btn add" title="Create a server">＋</button>
+  </nav>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span id="sidebarTitle">ChatApp</span>
+      <button id="sidebarShopBtn" class="shop-head-btn" type="button" title="Open ChatApp Shop" aria-label="Open ChatApp Shop">🛍 <span class="shop-head-label">Shop</span></button>
+      <button id="sidebarCollapseBtn" class="icon-btn mobile-only" title="Hide sidebar">‹</button>
+    </div>
+    <div class="sidebar-scroll">
+      <div id="communitiesArea">
+        <div id="channelArea"></div>
+      </div>
+      <div id="dmArea" class="hidden">
+        <div class="side-section collapsible" data-collapse="dms">Direct messages <span class="chev">⌄</span></div>
+        <input id="dmSearch" class="dm-search" placeholder="Find or start a conversation">
+        <div id="dmSearchResults"></div>
+        <div id="dmList"></div>
+      </div>
+      <div id="friendsArea">
+        <div class="side-section collapsible" data-collapse="friends">Friends <span id="friendReqBadge" class="req-badge hidden">0</span><span class="chev">⌄</span></div>
+        <div id="friendReqs"></div>
+        <div id="friendList"></div>
+      </div>
+    </div>
+    <div class="me-bar">
+      <div id="meAvatar" class="avatar">?</div>
+      <div class="me-info"><div id="meName">…</div><div class="muted tiny" id="meStatus">online</div></div>
+      <button id="shopBtn" class="icon-btn shop-open-btn" title="ChatApp Shop" aria-label="ChatApp Shop">🛍</button>
+      <button id="savedBtn" class="icon-btn" title="Saved messages">🔖</button>
+      <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+      <button id="creditsBtn" class="icon-btn" title="Credits" aria-label="Credits">&#9733;</button>
+      <button id="devBtn" class="icon-btn hidden" title="Dev Lab (developer only)">🧪</button>
+      <button id="adminBtn" class="icon-btn hidden" title="Admin panel">🛡</button>
+      <button id="logoutBtn" class="icon-btn" title="Log out">⎋</button>
+    </div>
+  </aside>
+  <div id="sidebarBackdrop" class="mobile-backdrop"></div>
+
+  <main class="chat">
+    <header class="chat-head">
+      <button id="sidebarToggle" class="icon-btn mobile-only" title="Show sidebar">☰</button>
+      <div class="chat-head-id">
+        <div id="chatHeadAvatar" class="chat-head-avatar">#</div>
+        <div class="chat-head-text">
+          <div id="chatTitle">Welcome</div>
+          <div id="chatSubtitle" class="chat-subtitle"></div>
+        </div>
+      </div>
+      <div id="callButtons" class="call-buttons hidden">
+        <button id="callVoiceBtn" class="icon-btn" title="Voice call">📞</button>
+        <button id="callVideoBtn" class="icon-btn" title="Video call">🎥</button>
+        <button id="callScreenBtn" class="icon-btn" title="Call + share screen">🖥</button>
+      </div>
+      <div class="grow"></div>
+      <button id="e2eeBadge" class="e2ee-badge hidden" type="button" title="Encryption and identity details">🔒 Encrypted</button>
+      <input id="chatFilter" class="chat-filter hidden" placeholder="Filter loaded messages…">
+      <button id="serverSettingsBtn" class="icon-btn hidden" title="Server settings">⚙</button>
+      <button id="searchBtn" class="icon-btn" title="Search messages">🔍</button>
+      <button id="inboxBtn" class="icon-btn" title="Inbox">📥<span id="inboxBadge" class="badge hidden">0</span></button>
+      <button id="chanNotifBtn" class="icon-btn hidden" title="Notifications for this chat">🔔</button>
+      <button id="threadsBtn" class="icon-btn hidden" title="Threads">🧵</button>
+      <button id="inviteBtn" class="icon-btn hidden" title="Invite people">🔗</button>
+      <button id="membersToggle" class="icon-btn" title="Members">👥</button>
+      <button id="bellBtn" class="icon-btn" title="Notifications">🔔<span id="bellBadge" class="badge hidden">0</span></button>
+      <button id="mobileMoreBtn" class="icon-btn mobile-only" title="More actions">⋯</button>
+    </header>
+    <div id="mobileMenu" class="mobile-menu hidden">
+      <button data-mobile-action="search">🔍 Search messages</button>
+      <button data-mobile-action="inbox">📥 Inbox</button>
+      <button data-mobile-action="threads">🧵 Threads</button>
+      <button data-mobile-action="shop">🛍 ChatApp Shop</button>
+      <button data-mobile-action="saved">🔖 Saved messages</button>
+      <button data-mobile-action="invite">🔗 Invite people</button>
+      <button data-mobile-action="members">👥 Members</button>
+      <button data-mobile-action="server-settings" id="mobileServerSettingsBtn" class="hidden">⚙ Server settings</button>
+      <div class="menu-sep"></div>
+      <button data-mobile-action="notif">🔔 Notifications for this chat</button>
+      <button data-mobile-action="notif-settings">⚙ Notification settings</button>
+      <button data-mobile-action="appearance">🎨 Appearance</button>
+      <button data-mobile-action="community">🏅 Community hub</button>
+      <button data-mobile-action="credits">&#9733; Credits</button>
+      <div class="menu-sep"></div>
+      <button data-mobile-action="refresh-app">⟳ Refresh app</button>
+      <div class="menu-sep"></div>
+      <button data-mobile-action="voice-call">📞 Voice call</button>
+      <button data-mobile-action="video-call">🎥 Video call</button>
+      <button data-mobile-action="screen-call">🖥 Share screen</button>
+    </div>
+    <div id="threadBanner" class="thread-banner hidden">
+      <div class="thread-banner-main">
+        <span class="thread-banner-icon">🧵</span>
+        <div class="thread-banner-text">
+          <div id="threadBannerName" class="thread-banner-name">Thread</div>
+          <div id="threadBannerSub" class="muted tiny"></div>
+        </div>
+      </div>
+      <button id="threadBackBtn" class="link">← Back to channel</button>
+    </div>
+    <div id="e2eeBanner" class="e2ee-banner hidden" role="status"></div>
+    <div id="notifPanel" class="notif-panel hidden"></div>
+    <div id="messages" class="messages"></div>
+    <div id="typing" class="typing"></div>
+    <div class="composer-wrap">
+      <div id="replyBar" class="compose-bar hidden">
+        <span class="compose-bar-label">Replying to <b id="replyBarText"></b></span>
+        <button id="replyCancel" class="link">✕</button>
+      </div>
+      <div id="attachTray" class="attach-tray hidden"></div>
+      <div id="voiceBar" class="compose-bar voice-bar hidden">
+        <span class="voice-dot"></span>
+        <span class="compose-bar-label">Recording <b id="voiceTimer">0:00</b></span>
+        <span class="grow"></span>
+        <button id="voiceStop" class="mini">Stop &amp; attach</button>
+        <button id="voiceCancel" class="link">Cancel</button>
+      </div>
+      <div class="composer" id="composer">
+        <button id="attachBtn" class="icon-btn" title="Attach files">📎</button>
+        <button id="voiceBtn" class="icon-btn" title="Record a voice note">🎙</button>
+        <button id="emojiBtn" class="icon-btn" title="Emoji &amp; animated emoji" aria-label="Emoji &amp; animated emoji">😊</button>
+        <textarea id="composerInput" placeholder="Message…" title="/ai <question> asks scion (only you see it)" rows="1" autocomplete="off" disabled></textarea>
+        <button id="sendBtn" class="primary send" disabled aria-label="Send message" title="Send">➤</button>
+      </div>
+      <div id="emojiPicker" class="emoji-picker hidden" role="dialog" aria-label="Emoji and animated emoji"></div>
+      <input type="file" id="fileInput" class="hidden" multiple>
+    </div>
+  </main>
+
+  <aside id="membersPanel" class="members hidden">
+    <div class="side-section members-head">Members — <span id="memberCount">0</span><button id="membersClose" class="icon-btn mobile-only" title="Close members">✕</button></div>
+    <div id="memberList"></div>
+  </aside>
+  <div id="membersBackdrop" class="mobile-backdrop"></div>
+
+  <!-- call overlay -->
+  <div id="callBar" class="call-bar hidden">
+    <div class="call-top">
+      <span id="callPeerName">…</span>
+      <span id="callStateText" class="muted small">Ringing…</span>
+      <span id="callTimer" class="muted small"></span>
+    </div>
+    <div class="call-videos">
+      <video id="callRemote" autoplay playsinline></video>
+      <video id="callLocal" autoplay muted playsinline></video>
+    </div>
+    <div class="call-actions">
+      <button id="callMute" class="icon-btn" title="Mute microphone">🎙</button>
+      <button id="callCam" class="icon-btn" title="Camera on/off">📷</button>
+      <button id="callShare" class="icon-btn" title="Share screen">🖥</button>
+      <button id="callHangup" class="icon-btn danger" title="Hang up">📵</button>
+    </div>
+  </div>
+  <!-- group voice call overlay (server voice channels) -->
+  <div id="voiceBar" class="voice-bar hidden" role="region" aria-label="Group voice call">
+    <div class="voice-head">
+      <span class="voice-title">🔊 <span id="voiceChannelName">Voice channel</span></span>
+      <span id="voiceStatusText" class="muted small">Connecting…</span>
+      <span id="voiceTimer" class="muted small">00:00</span>
+    </div>
+    <div id="voiceGrid" class="voice-grid"></div>
+    <div class="call-actions">
+      <button id="voiceMute" class="icon-btn" title="Mute microphone">🎙</button>
+      <button id="voiceCam" class="icon-btn" title="Camera on/off">📷</button>
+      <button id="voiceShare" class="icon-btn" title="Share screen">🖥</button>
+      <button id="voiceLeave" class="icon-btn danger" title="Leave call">📵</button>
+    </div>
+  </div>
+  </div><!-- /app-body -->
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="bottom-nav-btn active" data-nav="home" type="button">
+      <span class="bn-icon">🏠</span><span class="bn-label">Home</span>
+    </button>
+    <button class="bottom-nav-btn" data-nav="chats" type="button">
+      <span class="bn-icon">💬</span><span class="bn-label">Chats</span><span id="navChatsBadge" class="nav-badge hidden">0</span>
+    </button>
+    <button class="bottom-nav-btn" data-nav="notifications" type="button">
+      <span class="bn-icon">🔔</span><span class="bn-label">Notifications</span><span id="navNotifBadge" class="nav-badge hidden">0</span>
+    </button>
+    <button class="bottom-nav-btn" data-nav="friends" type="button">
+      <span class="bn-icon">👥</span><span class="bn-label">Friends</span><span id="navFriendsBadge" class="nav-badge hidden">0</span>
+    </button>
+    <button class="bottom-nav-btn" id="bottomNavShopBtn" data-nav="shop" type="button">
+      <span class="bn-icon">🛍</span><span class="bn-label">Shop</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ======== Attachment lightbox / drop target ======== -->
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button id="lightboxClose" class="lightbox-close" title="Close">✕</button>
+  <img id="lightboxImg" alt="">
+  <div id="lightboxName" class="lightbox-name"></div>
+</div>
+<div id="dropOverlay" class="drop-overlay hidden">
+  <div class="drop-card">📎 Drop files to attach</div>
+</div>
+
+<!-- ======== Search ======== -->
+<div id="searchModal" class="modal hidden">
+  <div class="modal-card search-card">
+    <div class="admin-head">
+      <h2>🔍 Search messages</h2>
+      <button id="searchClose" class="link">Close</button>
+    </div>
+    <input id="searchInput" class="admin-search wide" placeholder="Search your servers and DMs…" autocomplete="off">
+    <div id="searchResults" class="search-results"></div>
+  </div>
+</div>
+
+<!-- ======== Invites ======== -->
+<div id="inviteModal" class="modal hidden">
+  <div class="modal-card invite-card">
+    <div class="admin-head">
+      <h2>🔗 Invite people to <span id="inviteServerName">…</span></h2>
+      <button id="inviteClose" class="link">Close</button>
+    </div>
+    <p class="muted small" style="margin:0">Share an invite code. Friends click <b>＋</b> in the server rail and choose <b>Join with code</b>.</p>
+    <div class="invite-create">
+      <label>Expires
+        <select id="inviteExpiry">
+          <option value="0">Never</option>
+          <option value="30">30 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="360">6 hours</option>
+          <option value="720">12 hours</option>
+          <option value="1440">24 hours</option>
+          <option value="10080">7 days</option>
+        </select>
+      </label>
+      <label>Uses
+        <select id="inviteUses">
+          <option value="0">No limit</option>
+          <option value="1">1 use</option>
+          <option value="5">5 uses</option>
+          <option value="10">10 uses</option>
+          <option value="25">25 uses</option>
+          <option value="50">50 uses</option>
+          <option value="100">100 uses</option>
+        </select>
+      </label>
+      <button id="inviteCreate" class="primary">Create invite</button>
+    </div>
+    <div id="inviteStatus" class="ok hidden"></div>
+    <div id="inviteList" class="invite-list"><div class="muted small" style="padding:8px">Loading…</div></div>
+  </div>
+</div>
+
+<!-- ======== Create / join server ======== -->
+<div id="serverModal" class="modal hidden">
+  <div class="modal-card server-card">
+    <div class="admin-head">
+      <h2>＋ Servers</h2>
+      <button id="serverModalClose" class="link">Close</button>
+    </div>
+    <div class="form-col">
+      <label>Create a server
+        <input id="newServerName" placeholder="Server name" maxlength="80">
+      </label>
+      <div><button id="createServerSubmit" class="primary">Create server</button></div>
+      <hr class="divider">
+      <label>Join with an invite code
+        <input id="joinInviteCode" placeholder="Paste invite code" autocomplete="off">
+      </label>
+      <div><button id="joinServerSubmit" class="primary">Join server</button></div>
+      <div id="serverModalError" class="error hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== Inbox ======== -->
+<div id="inboxModal" class="modal hidden">
+  <div class="modal-card inbox-card">
+    <div class="admin-head">
+      <h2>📥 Inbox</h2>
+      <div class="modal-head-actions">
+        <button id="inboxReadAll" class="link">Mark all read</button>
+        <button id="inboxClose" class="link">Close</button>
+      </div>
+    </div>
+    <p class="muted small" style="margin:0">Unread channels, threads and direct messages across your servers.</p>
+    <div id="inboxList" class="inbox-list"></div>
+  </div>
+</div>
+
+<!-- ======== Threads ======== -->
+<div id="threadsModal" class="modal hidden">
+  <div class="modal-card threads-card">
+    <div class="admin-head">
+      <h2>🧵 Threads</h2>
+      <button id="threadsClose" class="link">Close</button>
+    </div>
+    <p class="muted small" style="margin:0">Hover a message and press 🧵 to start a thread. Replies stay grouped here.</p>
+    <div id="threadsList" class="threads-list"></div>
+  </div>
+</div>
+
+<!-- ======== Saved messages ======== -->
+<div id="securityModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
+  <div class="modal-card security-card">
+    <div class="admin-head">
+      <h2 id="securityTitle">🔐 Encryption &amp; verification</h2>
+      <button id="securityClose" class="link">Close</button>
+    </div>
+    <div id="securityBody" class="security-body"></div>
+  </div>
+</div>
+
+<div id="savedModal" class="modal hidden">
+  <div class="modal-card saved-card">
+    <div class="admin-head">
+      <h2>🔖 Saved messages</h2>
+      <button id="savedClose" class="link">Close</button>
+    </div>
+    <p class="muted small" style="margin:0">Bookmarked messages stay here even after you leave the conversation. Only you can see this list.</p>
+    <div id="savedList" class="saved-list"></div>
+  </div>
+</div>
+
+<!-- ======== Forward message ======== -->
+<div id="forwardModal" class="modal hidden">
+  <div class="modal-card forward-card">
+    <div class="admin-head">
+      <h2>➡ Forward message</h2>
+      <button id="forwardClose" class="link">Close</button>
+    </div>
+    <div id="forwardPreview" class="forward-preview"></div>
+    <label class="forward-label">Send to
+      <select id="forwardTarget"></select>
+    </label>
+    <div class="actions">
+      <button id="forwardSubmit" class="primary">Forward</button>
+      <button id="forwardCancel" class="mini">Cancel</button>
+    </div>
+    <div id="forwardError" class="error hidden"></div>
+  </div>
+</div>
+
+<!-- ======== Server moderation settings ======== -->
+<div id="serverSettingsModal" class="modal hidden">
+  <div class="modal-card server-settings-card">
+    <div class="admin-head">
+      <h2>⚙ Server settings</h2>
+      <button id="serverSettingsClose" class="link">Close</button>
+    </div>
+    <div id="serverSettingsBody" class="admin-body"></div>
+  </div>
+</div>
+
+<!-- ======== ChatApp Shop ======== -->
+<div id="shopModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="modal-card shop-card">
+    <div class="shop-head">
+      <div class="shop-title-wrap">
+        <div class="shop-logo" aria-hidden="true">🛍</div>
+        <div>
+          <h2 id="shopTitle">ChatApp Shop</h2>
+          <div class="shop-sub muted tiny">Themes, emoji packs, animated profile pics, accessories and more.</div>
+        </div>
+      </div>
+      <div class="shop-wallet" id="shopWallet" title="Your in-app coin balance"></div>
+      <button id="shopClose" class="link">Close</button>
+    </div>
+    <div id="shopPlusBanner" class="shop-plus-banner"></div>
+    <div class="admin-tabs shop-tabs" id="shopTabs" role="tablist" aria-label="Shop categories"></div>
+    <div id="shopBody" class="shop-body"></div>
+  </div>
+</div>
+
+<!-- ======== ChatApp Shop gift dialog ======== -->
+<div id="shopGiftModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+  <div class="modal-card gift-card">
+    <div class="shop-head">
+      <div class="shop-title-wrap">
+        <div class="shop-logo" aria-hidden="true">🎁</div>
+        <div>
+          <h2 id="giftTitle">Send a gift</h2>
+          <div id="giftSub" class="shop-sub muted tiny"></div>
+        </div>
+      </div>
+      <button id="shopGiftClose" class="link" type="button">Close</button>
+    </div>
+    <div id="shopGiftBody" class="gift-body"></div>
+  </div>
+</div>
+
+<!-- ======== Server folder settings ======== -->
+<div id="folderModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+  <div class="modal-card folder-card">
+    <div class="admin-head">
+      <h2 id="folderModalTitle">📁 Folder settings</h2>
+      <button id="folderModalClose" class="link" type="button">Close</button>
+    </div>
+    <div id="folderModalBody" class="form-col folder-form"></div>
+  </div>
+</div>
+
+<!-- ======== Settings ======== -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="admin-head">
+      <h2>⚙ Settings</h2>
+      <button id="settingsClose" class="link">Close</button>
+    </div>
+    <div class="admin-tabs" id="settingsTabs">
+      <button class="tab active" data-tab="profile">Profile</button>
+      <button class="tab" data-tab="password">Password</button>
+      <button class="tab" data-tab="devices">Trusted devices</button>
+      <button class="tab" data-tab="notif">Notifications</button>
+      <button class="tab" data-tab="appearance">Appearance</button>
+      <button class="tab" data-tab="account">Account</button>
+    </div>
+    <div id="settingsBody" class="admin-body"></div>
+  </div>
+</div>
+
+<!-- ======== Profile card ======== -->
+<div id="profileModal" class="modal hidden">
+  <div class="modal-card small-card profile-card" id="profileBody"></div>
+</div>
+
+<!-- ======== Credits ======== -->
+<div id="creditsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
+  <div class="modal-card credits-card">
+    <div class="admin-head">
+      <h2 id="creditsTitle">&#10022; Credits</h2>
+      <div class="credits-head-actions">
+        <button id="creditsEditBtn" class="mini hidden">Edit credits</button>
+        <button id="creditsClose" class="link">Close</button>
+      </div>
+    </div>
+    <div id="creditsBody" class="credits-body"></div>
+  </div>
+</div>
+
+<!-- ======== Community hub ======== -->
+<div id="communityModal" class="modal hidden">
+  <div class="modal-card community-card">
+    <div class="admin-head">
+      <h2>🏅 Community hub</h2>
+      <button id="communityClose" class="link">Close</button>
+    </div>
+    <div class="admin-tabs" id="communityTabs">
+      <button class="tab active" data-ctab="feedback">Feedback</button>
+      <button class="tab" data-ctab="polls">Polls</button>
+      <button class="tab" data-ctab="updates">Weekly updates</button>
+      <button class="tab" data-ctab="badges">Badges</button>
+    </div>
+    <div id="communityBody" class="admin-body"></div>
+  </div>
+</div>
+
+<!-- ======== Incoming call ======== -->
+<div id="callIncoming" class="modal hidden">
+  <div class="modal-card small-card call-incoming">
+    <h3 id="callIncTitle">Incoming call</h3>
+    <p class="muted small" id="callIncSub" style="margin:0"></p>
+    <div class="row-between" style="margin-top:8px">
+      <button id="callAccept" class="primary">Accept</button>
+      <button id="callDecline" class="link">Decline</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== Admin panel ======== -->
+<div id="adminPanel" class="modal hidden">
+  <div class="modal-card">
+    <div class="admin-head">
+      <h2>🛡 Admin panel</h2>
+      <button id="adminClose" class="link">Close</button>
+    </div>
+    <div class="admin-tabs" id="adminTabs">
+      <button class="tab active" data-tab="dash">Dashboard</button>
+      <button class="tab" data-tab="users">Users</button>
+      <button class="tab" data-tab="ips">IP</button>
+      <button class="tab" data-tab="servers">Servers</button>
+      <button class="tab" data-tab="bots">Bots</button>
+      <button class="tab" data-tab="messages">Messages</button>
+      <button class="tab" data-tab="devices">Devices</button>
+      <button class="tab" data-tab="roles">Roles</button>
+      <button class="tab" data-tab="audit">Audit</button>
+      <button class="tab" data-tab="backup">Backup</button>
+      <button class="tab" data-tab="broadcast">Broadcast</button>
+      <button class="tab" data-tab="cutscenes">Cutscenes</button>
+      <button class="tab" data-tab="stories">Stories</button>
+      <button class="tab" data-tab="events">Events</button>
+      <button class="tab" data-tab="community">Community</button>
+      <button id="adminDevTab" class="tab hidden" data-tab="dev">🧪 Dev Lab</button>
+    </div>
+    <div id="adminBody" class="admin-body"></div>
+  </div>
+</div>
+
+<!-- ======== 2FA confirm (sudo) ======== -->
+<div id="sudoModal" class="modal hidden">
+  <div class="modal-card small-card">
+    <h3>Confirm with 2FA</h3>
+    <p class="muted small" id="sudoHint" style="margin:0">This chat is locked. Enter a code to unlock it for 20 minutes.</p>
+    <div id="sudoDevCode" class="dev-code hidden"></div>
+    <input id="sudoCode" placeholder="000000" maxlength="64" autocomplete="one-time-code">
+    <div class="row-between">
+      <button id="sudoBtn" class="primary">Confirm</button>
+      <button id="sudoCancel" class="link">Cancel</button>
+    </div>
+    <div id="sudoError" class="error hidden"></div>
+  </div>
+</div>
+
+<!-- ======== Superadmin one-time login code ======== -->
+<div id="adminCodeModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card small-card">
+    <div class="admin-head">
+      <h3 style="margin:0">One-time login code</h3>
+      <button id="adminCodeClose" class="link">Close</button>
+    </div>
+    <p class="muted small" id="adminCodeFor" style="margin:0"></p>
+    <div id="adminCodeValue" class="dev-code" style="letter-spacing:3px;font-size:24px;padding:12px;border:1px solid #223047;border-radius:10px;background:#0e1420;user-select:all"></div>
+    <p class="muted tiny" id="adminCodeExpiry" style="margin:0"></p>
+    <div class="row-between">
+      <button id="adminCodeCopy" class="mini">Copy code</button>
+      <span class="muted tiny">Single use</span>
+    </div>
+    <p class="muted tiny" style="margin:0">Anyone with this code can sign in as this account until it is used or expires. Share it only with the account owner.</p>
+  </div>
+</div>
+
+<!-- ======== Admin cutscene overlay (shadow DOM keeps custom CSS contained) ======== -->
+<div id="cutsceneRoot" hidden></div>
+
+<!-- ======== Interactive story overlay (shadow DOM isolates story CSS) ======== -->
+<div id="storyRoot" hidden></div>
+
+<!-- ======== Live event: background songs audio (hidden) ======== -->
+<div id="songsFrame" class="songs-bg" aria-hidden="true"></div>
+
+<!-- ======== Live event: rickroll ======== -->
+<div id="rickrollModal" class="modal rickroll-modal hidden">
+  <div class="modal-card rickroll-card">
+    <div class="admin-head">
+      <h2>🎵 You got rickrolled</h2>
+      <button id="rickrollClose" class="link">Close</button>
+    </div>
+    <div id="rickrollFrame" class="rick-frame"></div>
+    <div class="muted tiny">Sent by <span id="rickrollBy">an admin</span>. <a id="rickrollOpen" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
+  </div>
+</div>
+
+<!-- ======== Developer experimental overlays (dev_testing only) ======== -->
+<div id="devHud" class="dev-hud hidden" aria-live="polite"></div>
+<div id="devWsLog" class="dev-ws-log hidden">
+  <div class="dev-ws-head">
+    <b>📡 WebSocket inspector</b>
+    <span class="grow"></span>
+    <button id="devWsClear" class="link">Clear</button>
+    <button id="devWsClose" class="link" title="Close inspector">✕</button>
+  </div>
+  <div id="devWsEntries" class="dev-ws-entries"></div>
+</div>
+
+<!-- ======== Animated moments ======== -->
+<div id="fxLoader" class="fx-overlay fx-loader hidden" aria-live="polite" aria-label="Loading ChatApp">
+  <div class="fx-loader-card">
+    <div class="fx-orbit" aria-hidden="true">
+      <span class="fx-ring r1"></span>
+      <span class="fx-ring r2"></span>
+      <span class="fx-ring r3"></span>
+      <span class="fx-core"></span>
+    </div>
+    <div class="fx-title">Loading ChatApp</div>
+    <div class="fx-sub" id="fxLoaderText">Waking up your communities…</div>
+    <div class="fx-bar" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+
+<div id="fxReconnect" class="fx-reconnect hidden" aria-live="polite">
+  <div class="fx-wifi" aria-hidden="true">
+    <span class="fx-wifi-arc a1"></span>
+    <span class="fx-wifi-arc a2"></span>
+    <span class="fx-wifi-arc a3"></span>
+    <span class="fx-wifi-dot"></span>
+  </div>
+  <div class="fx-reconnect-copy">
+    <div class="fx-reconnect-title">Reconnecting…</div>
+    <div class="fx-reconnect-sub" id="fxReconnectText">Looking for the server</div>
+  </div>
+</div>
+
+<div id="fxJoin" class="fx-overlay fx-join hidden" aria-live="polite">
+  <div class="fx-door-scene" aria-hidden="true">
+    <div class="fx-door-frame">
+      <div class="fx-door-light"></div>
+      <div class="fx-door left"></div>
+      <div class="fx-door right"></div>
+      <div class="fx-door-welcome">WELCOME</div>
+    </div>
+  </div>
+  <div class="fx-title" id="fxJoinTitle">Welcome!</div>
+  <div class="fx-sub" id="fxJoinSub">The door is open</div>
+</div>
+
+<div id="fxPunish" class="fx-overlay fx-punish hidden" role="alertdialog" aria-modal="true" aria-labelledby="fxPunishTitle">
+  <div class="fx-punish-card" id="fxPunishCard">
+    <div class="fx-punish-avatar-wrap">
+      <div class="fx-punish-avatar" id="fxPunishAvatar">?</div>
+      <div class="fx-hammer" aria-hidden="true">
+        <span class="fx-hammer-head"></span>
+        <span class="fx-hammer-handle"></span>
+      </div>
+      <div class="fx-shoe" aria-hidden="true">👟</div>
+      <div class="fx-bonk" id="fxBonk">BONK!</div>
+    </div>
+    <div class="fx-title" id="fxPunishTitle">Oops…</div>
+    <div class="fx-punish-text" id="fxPunishSub"></div>
+    <button id="fxPunishClose" class="primary">Okay</button>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<script src="app.js?v=53" integrity="sha384-JjydK7TCKuOSONEuNODMr8O/SxQRGfbJSy/8SInH6KEIxVMGl7fyT//Ya6E2CooB"></script>
+<script src="community.js?v=30" integrity="sha384-UZEpeuTDmVKEWU+5521kvjehQvD+tNO5N1up5FvLh3mFiXaQmcsY5NQo/0Ppaghh"></script>
+<script src="call.js?v=31" integrity="sha384-6VOWRow3ulqEPRxViVbATSPROjMy5/nUlr2pY0BxxDA+CRZfs0IfcrL6cj0ImNJ3"></script>
+<script src="voice.js?v=1" integrity="sha384-FtyM7s3HRbyHuyShklVV7ySQcGk37w/ugWpmgQI8IZun9NcoyGJun4mUC0MXGsJQ"></script>
+</body>
+</html>
