@@ -1,3 +1,4 @@
+
 # ChatApp — Real-Time Chat (C++ / Qt + Python / FastAPI)
 
 A full-featured Discord-style chat application:
@@ -177,3 +178,6 @@ Both directions use JSON documents (sent as WebSocket binary frames by the Qt cl
 - Requests carry a `request_id`; the server echoes it in the response so the client can match the callback.
 - Broadcast events (new messages, edits, reactions, typing, presence) use an **empty** `request_id` so they route to event handlers.
 - Full message-type table: `cpp_frontend/src/network/MessageProtocol.h`.
+
+# ChatApp
+54f3a3381efe69e092dcf5f2a1cc2b664ddfb0f1
